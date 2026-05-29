@@ -1,142 +1,119 @@
-# Text2SQL Agent
+# Text2SQL Agent — 自然语言转 SQL 智能体
 
-Text2SQL Agent is a full-stack conversational application that converts natural
-language questions into SQL, queries a MySQL database, and returns both a natural
-language answer and the generated SQL result.
+基于多智能体架构的 Text2SQL 全栈应用。用户输入自然语言问题，系统自动生成 SQL、查询 MySQL 数据库并返回结构化答案。
 
-The repository contains the backend API and the React frontend. Local secrets,
-virtual environments, installed dependencies, and tutorial notes are excluded
-from the public repository.
+## 功能特性
 
-## Features
+- 多智能体 Pipeline：Schema Linking → Query Plan → SQL Generation → Correction → Answer Generation
+- DeepSeek 大模型驱动，兼容 OpenAI 协议
+- FastAPI 后端，支持 JWT 认证与 Redis 缓存
+- React + Vite 前端，对话式交互界面
+- MySQL 电商数据库（含 Schema 和种子数据）
+- SQL 安全守卫（防注入、只读校验）
+- 多轮对话记忆与会话管理
 
-This project includes the core pieces needed to run a Text2SQL demo locally.
+## 技术栈
 
-- FastAPI backend with a multi-agent Text2SQL pipeline.
-- DeepSeek-compatible OpenAI protocol integration through LangChain.
-- MySQL schema, seed data, query execution, and conversation history.
-- Optional JWT authentication and Redis cache modules.
-- React and Vite frontend for chat-based SQL querying.
+| 层级 | 技术 |
+|------|------|
+| 后端 | Python 3.11+、FastAPI、LangChain、SQLAlchemy |
+| 前端 | React 18、Vite、Lucide Icons |
+| 数据库 | MySQL 8.x |
+| 缓存 | Redis |
+| LLM | DeepSeek（OpenAI 兼容接口） |
 
-## Project structure
-
-The project keeps the backend and frontend in separate directories.
+## 项目结构
 
 ```text
 .
 ├── backend/
-│   ├── app/                  # FastAPI application code
-│   ├── sql/                  # MySQL schema and seed data
-│   ├── tests/                # Unit, integration, and evaluation tests
-│   ├── .env.example          # Environment variable template
-│   └── requirements.txt      # Python dependencies
+│   ├── app/
+│   │   ├── agents/       # 多智能体（Schema Linking、SQL生成、纠错等）
+│   │   ├── prompts/      # Prompt 模板
+│   │   ├── pipeline/     # Pipeline 编排与状态管理
+│   │   ├── auth/         # JWT 认证
+│   │   ├── cache/        # Redis 缓存
+│   │   ├── config/       # 配置管理
+│   │   ├── db/           # 数据库连接
+│   │   ├── llm/          # LLM 客户端
+│   │   ├── memory/       # 对话记忆
+│   │   ├── routers/      # API 路由
+│   │   └── schemas/      # Pydantic 模型
+│   ├── sql/              # MySQL 建表与种子数据
+│   ├── tests/            # 单元测试、集成测试、评估测试
+│   ├── .env.example      # 环境变量模板
+│   └── requirements.txt
 ├── frontend-react/
-│   ├── src/                  # React application source
-│   ├── package.json          # Frontend dependencies and scripts
-│   └── vite.config.js        # Vite dev server and API proxy
+│   ├── src/
+│   │   ├── components/   # React 组件
+│   │   ├── hooks/        # 自定义 Hooks
+│   │   ├── services/     # API 调用
+│   │   └── styles/       # 样式
+│   ├── package.json
+│   └── vite.config.js
 └── README.md
 ```
 
-## Requirements
+## 快速开始
 
-Install these tools before you run the project.
+### 环境要求
 
-- Python 3.11 or later.
-- Node.js 18 or later.
-- MySQL 8.x.
-- Redis, if you enable caching.
-- A DeepSeek API key.
+- Python 3.11+
+- Node.js 18+
+- MySQL 8.x
+- Redis（可选，用于缓存）
+- DeepSeek API Key
 
-## Backend setup
+### 后端启动
 
-Run the backend from the `backend` directory.
+```bash
+cd backend
+python -m venv .venv
+source .venv/Scripts/activate   # Windows
+pip install -r requirements.txt
 
-1. Create and activate a virtual environment.
+cp .env.example .env
+# 编辑 .env，填入你的 API Key 和数据库连接信息
 
-   ```bash
-   cd backend
-   python -m venv .venv
-   source .venv/Scripts/activate
-   ```
+mysql -u root -p < sql/init_schema.sql
+mysql -u root -p ecommerce_db < sql/seed_data.sql
 
-2. Install Python dependencies.
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
 
-   ```bash
-   pip install -r requirements.txt
-   ```
+### 前端启动
 
-3. Create your local environment file.
+```bash
+cd frontend-react
+npm install
+npm run dev
+```
 
-   ```bash
-   cp .env.example .env
-   ```
+前端运行在 `http://localhost:3000`，Vite 代理自动转发 `/api` 请求到后端。
 
-4. Edit `.env` and set your local values.
-
-   ```env
-   DEEPSEEK_API_KEY=your_deepseek_api_key
-   DATABASE_URL=mysql+pymysql://username:password@localhost:3306/ecommerce_db?charset=utf8mb4
-   JWT_SECRET=replace_with_a_long_random_secret
-   ```
-
-5. Initialize the MySQL database.
-
-   ```bash
-   mysql -u username -p < sql/init_schema.sql
-   mysql -u username -p ecommerce_db < sql/seed_data.sql
-   ```
-
-6. Start the API server.
-
-   ```bash
-   uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
-   ```
-
-The API runs at `http://localhost:8000`.
-
-## Frontend setup
-
-Run the frontend from the `frontend-react` directory.
-
-1. Install dependencies.
-
-   ```bash
-   cd frontend-react
-   npm install
-   ```
-
-2. Start the Vite development server.
-
-   ```bash
-   npm run dev
-   ```
-
-The frontend runs at `http://localhost:3000`. The Vite proxy forwards `/api`
-requests to `http://localhost:8000`.
-
-## Tests
-
-Use the backend test suite to verify the pipeline and utility modules.
+### 运行测试
 
 ```bash
 cd backend
 pytest
 ```
 
-Some integration tests require a running MySQL database.
+## 架构设计
 
-## Security notes
+```text
+用户输入 → Schema Linking → Query Plan → SQL Generation → SQL Guard → 执行查询
+                                              ↓ (如果出错)
+                                     Correction Plan → Correction SQL → 重新执行
+                                              ↓
+                                     Answer Generation → 返回自然语言答案
+```
 
-Do not commit local secrets or generated dependency folders.
+## 安全说明
 
-- Keep real API keys only in `backend/.env`.
-- Commit `backend/.env.example`, not `backend/.env`.
-- Do not commit `backend/.venv` or `frontend-react/node_modules`.
-- Rotate any API key that was previously saved in a local file before the
-  repository is published.
+- 所有密钥通过 `.env` 环境变量管理，不会提交到仓库
+- SQL Guard 模块对生成的 SQL 进行安全校验（防 DROP/DELETE/UPDATE 等危险操作）
+- JWT 认证保护 API 接口
 
-## Next steps
+## License
 
-Before publishing to GitHub, review the staged files and confirm that only the
-backend code, frontend code, README, `.gitignore`, and safe example config files
-are included.
+MIT
