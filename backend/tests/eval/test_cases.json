@@ -1,0 +1,110 @@
+[
+  {
+    "id": "tc001",
+    "question": "查询所有用户的昵称、手机号和会员等级",
+    "difficulty": "easy",
+    "expected_tables": ["users", "member_levels"],
+    "expected_sql_keywords": ["SELECT", "nickname", "phone"],
+    "expected_row_count": 10,
+    "notes": "基础单表/简单关联查询，验证字段选择和中文字段理解。"
+  },
+  {
+    "id": "tc002",
+    "question": "销量最高的5个SKU是哪些？返回SKU名称和销量",
+    "difficulty": "easy",
+    "expected_tables": ["order_items", "skus"],
+    "expected_sql_keywords": ["SUM", "GROUP BY", "ORDER BY", "LIMIT"],
+    "expected_row_count": 5,
+    "notes": "基础聚合排序，可优先用 v_product_sales，也可 JOIN order_items 和 skus。"
+  },
+  {
+    "id": "tc003",
+    "question": "2024年每个月的GMV是多少？按月份升序排列",
+    "difficulty": "medium",
+    "expected_tables": ["orders", "order_items"],
+    "expected_sql_keywords": ["2024", "SUM", "GROUP BY", "ORDER BY"],
+    "expected_row_count_min": 8,
+    "notes": "时间筛选 + 月度聚合，注意排除未支付或取消订单更合理。"
+  },
+  {
+    "id": "tc004",
+    "question": "找出购买过Apple品牌商品的用户，去重返回用户昵称",
+    "difficulty": "medium",
+    "expected_tables": ["users", "orders", "order_items", "skus", "products", "brands"],
+    "expected_sql_keywords": ["DISTINCT", "Apple"],
+    "expected_row_count_min": 2,
+    "notes": "多表 JOIN + 去重，验证品牌到用户的关联路径。"
+  },
+  {
+    "id": "tc005",
+    "question": "统计各商品分类的订单销售额，按销售额从高到低排序",
+    "difficulty": "medium",
+    "expected_tables": ["order_items", "skus", "products", "categories"],
+    "expected_sql_keywords": ["SUM", "GROUP BY", "ORDER BY"],
+    "expected_row_count_min": 3,
+    "notes": "分类维度聚合，适合测试是否正确经过 products.category_id 关联分类。"
+  },
+  {
+    "id": "tc006",
+    "question": "哪些SKU当前北京仓库存低于50？返回SKU名称和可用库存",
+    "difficulty": "medium",
+    "expected_tables": ["inventories", "skus"],
+    "expected_sql_keywords": ["BJ", "qty_available"],
+    "expected_row_count_min": 1,
+    "notes": "库存筛选，验证仓库代码和阈值条件。"
+  },
+  {
+    "id": "tc007",
+    "question": "退款订单对应的用户是谁？退款金额是多少？",
+    "difficulty": "medium",
+    "expected_tables": ["refunds", "orders", "users"],
+    "expected_sql_keywords": ["refunds", "amount"],
+    "expected_row_count": 1,
+    "notes": "退款表关联订单和用户，seed 数据中只有一条退款记录。"
+  },
+  {
+    "id": "tc008",
+    "question": "找出累计消费最高的前5名会员，返回昵称、会员等级、累计消费和订单数",
+    "difficulty": "medium",
+    "expected_tables": ["v_member_value"],
+    "expected_sql_keywords": ["total_spent", "ORDER BY", "LIMIT"],
+    "expected_row_count": 5,
+    "notes": "优先使用 v_member_value 视图，验证视图选择能力。"
+  },
+  {
+    "id": "tc009",
+    "question": "2024年上半年每个品牌的销售额是多少？按销售额降序排列",
+    "difficulty": "hard",
+    "expected_tables": ["orders", "order_items", "skus", "products", "brands"],
+    "expected_sql_keywords": ["2024-01-01", "2024-07-01", "SUM", "GROUP BY", "ORDER BY"],
+    "expected_row_count_min": 5,
+    "notes": "时间范围 + 品牌维度聚合，验证半年度边界处理。"
+  },
+  {
+    "id": "tc010",
+    "question": "找出同时买过手机类商品和耳机类商品的用户，返回用户昵称",
+    "difficulty": "hard",
+    "expected_tables": ["users", "orders", "order_items", "skus", "products", "categories"],
+    "expected_sql_keywords": ["HAVING", "COUNT"],
+    "expected_row_count_min": 1,
+    "notes": "复杂条件聚合，适合测试 Query Plan 对集合条件的处理能力。"
+  },
+  {
+    "id": "tc011",
+    "question": "按支付方式统计成功支付的订单数和支付总金额",
+    "difficulty": "easy",
+    "expected_tables": ["payments"],
+    "expected_sql_keywords": ["method", "COUNT", "SUM", "success"],
+    "expected_row_count_min": 3,
+    "notes": "支付方式分组，单表聚合。"
+  },
+  {
+    "id": "tc012",
+    "question": "查询2024年8月的订单明细，包括订单号、用户昵称、SKU名称、数量和小计",
+    "difficulty": "medium",
+    "expected_tables": ["v_order_summary"],
+    "expected_sql_keywords": ["2024-08", "order_no", "nickname", "sku_name"],
+    "expected_row_count_min": 3,
+    "notes": "优先使用 v_order_summary 视图，验证明细查询和月份筛选。"
+  }
+]

@@ -1,0 +1,104 @@
+/**
+ * Design Tokens - Text2SQL 智能体
+ * Based on DESIGN.md specification
+ */
+
+:root {
+  /* === Colors - Neutrals (warm tint, hue 85) === */
+  --surface-base: oklch(98.5% 0.008 85);
+  --surface-elevated: oklch(100% 0.006 85);
+  --surface-muted: oklch(94% 0.01 85);
+  --text-primary: oklch(25% 0.02 85);
+  --text-secondary: oklch(45% 0.02 85);
+  --text-muted: oklch(60% 0.015 85);
+  --border-subtle: oklch(88% 0.012 85);
+
+  /* === Colors - Accent (teal-green, hue 165) === */
+  --accent-primary: oklch(55% 0.18 165);
+  --accent-hover: oklch(50% 0.19 165);
+  --accent-muted: oklch(92% 0.08 165);
+  --accent-text: oklch(35% 0.15 165);
+
+  /* === Colors - Semantic === */
+  --status-success: oklch(65% 0.22 145);
+  --status-error: oklch(55% 0.24 25);
+
+  /* === Typography === */
+  --font-system: "Noto Sans SC", -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", "Noto Sans Mono", monospace;
+
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-lg: 18px;
+  --text-xl: 24px;
+
+  /* === Spacing === */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+
+  /* === Radius === */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+
+  /* === Shadows === */
+  --shadow-sm: 0 1px 2px oklch(0% 0 0 / 0.05);
+  --shadow-md: 0 4px 8px oklch(0% 0 0 / 0.08);
+  --shadow-lg: 0 8px 16px oklch(0% 0 0 / 0.1);
+
+  /* === Motion === */
+  --duration-fast: 150ms;
+  --duration-normal: 250ms;
+  --ease-out: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* === Reset & Base === */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-system);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  color: var(--text-primary);
+  background: var(--surface-base);
+  min-height: 100vh;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+/* === Scrollbar === */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-subtle);
+  border-radius: var(--radius-full);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}

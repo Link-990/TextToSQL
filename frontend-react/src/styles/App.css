@@ -1,0 +1,647 @@
+/**
+ * App Layout & Component Styles
+ */
+
+/* === Layout === */
+.app {
+  display: flex;
+  height: 100vh;        /* 锁死到视口高度，不随内容撑高 */
+  overflow: hidden;     /* 禁止整页滚动 */
+}
+
+/* === Sidebar === */
+.sidebar {
+  width: 260px;
+  background: var(--surface-elevated);
+  border-right: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  transition: width var(--duration-normal) var(--ease-out),
+              transform var(--duration-normal) var(--ease-out);
+  overflow: hidden;
+}
+
+/* 桌面端收起：缩到 48px 只留图标栏 */
+.sidebar.collapsed {
+  width: 48px;
+}
+
+/* 收起后的图标栏 */
+.sidebarCollapsedBar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-md) 0;
+  gap: var(--space-sm);
+}
+
+.sidebarHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-md) var(--space-lg);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.sidebarTitle {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.sessionList {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-sm);
+}
+
+.sessionEmpty {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  padding: var(--space-xl) var(--space-md);
+}
+
+/* === Session Item === */
+.sessionItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-out);
+  position: relative;
+}
+
+.sessionItem:hover {
+  background: var(--surface-muted);
+}
+
+.sessionItem.active {
+  background: var(--accent-muted);
+}
+
+.sessionItem.editing {
+  background: var(--surface-base);
+  cursor: default;
+}
+
+.sessionName {
+  flex: 1;
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sessionItem.active .sessionName {
+  color: var(--accent-text);
+  font-weight: 500;
+}
+
+.sessionActions {
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+.sessionItem:hover .sessionActions {
+  opacity: 1;
+}
+
+.sessionEditActions {
+  display: flex;
+  gap: 2px;
+}
+
+.sessionEditInput {
+  flex: 1;
+  font-size: var(--text-sm);
+  font-family: var(--font-system);
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--accent-primary);
+  border-radius: var(--radius-sm);
+  background: var(--surface-base);
+  color: var(--text-primary);
+  outline: none;
+  min-width: 0;
+}
+
+.sessionEditInput:focus {
+  border-color: var(--accent-primary);
+}
+
+/* === Icon Button === */
+.iconBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-out),
+              color var(--duration-fast) var(--ease-out);
+}
+
+.iconBtn:hover {
+  background: var(--surface-muted);
+  color: var(--text-primary);
+}
+
+.iconBtn.small {
+  width: 24px;
+  height: 24px;
+}
+
+.iconBtn.danger:hover {
+  background: oklch(92% 0.08 25);
+  color: var(--status-error);
+}
+
+/* === Sidebar Toggle (Mobile) === */
+.sidebarToggle {
+  display: none;
+  position: fixed;
+  top: var(--space-md);
+  left: var(--space-md);
+  z-index: 100;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-sm);
+  cursor: pointer;
+  color: var(--text-primary);
+}
+
+/* === Main Chat Area === */
+.chatMain {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;         /* 撑满父容器（.app）高度 */
+  overflow: hidden;     /* 自身不滚动，由 .chatMessages 内部滚动 */
+}
+
+.chatHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-md) var(--space-xl);
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--surface-elevated);
+  gap: var(--space-md);
+}
+
+.headerLeft {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+}
+
+.headerRight {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.chatTitle {
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.sessionInfo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.sessionLabel {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.sessionId {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  background: var(--surface-muted);
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-sm);
+}
+
+/* === Chat Messages === */
+.chatMessages {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-lg) var(--space-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+/* === Message Bubbles === */
+.message {
+  display: flex;
+  flex-direction: column;
+  max-width: 75%;
+  animation: messageIn var(--duration-normal) var(--ease-out);
+}
+
+@keyframes messageIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.message.user {
+  align-self: flex-end;
+}
+
+.message.assistant {
+  align-self: flex-start;
+}
+
+.messageContent {
+  padding: var(--space-md) var(--space-lg);
+  border-radius: var(--radius-lg);
+}
+
+.message.user .messageContent {
+  background: var(--accent-primary);
+  color: var(--surface-elevated);
+  border-bottom-right-radius: var(--radius-sm);
+}
+
+.message.assistant .messageContent {
+  background: var(--surface-elevated);
+  color: var(--text-primary);
+  border-bottom-left-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+}
+
+.messageMeta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-xs);
+  padding: 0 var(--space-sm);
+}
+
+.messageTime {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+/* === SQL Result === */
+.sqlResult {
+  margin-top: var(--space-md);
+  background: var(--surface-muted);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.sqlResultHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-sm) var(--space-md);
+  background: var(--surface-base);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.sqlResultTitle {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.sqlResultToggle {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: var(--space-xs);
+  border-radius: var(--radius-sm);
+  transition: color var(--duration-fast) var(--ease-out);
+  display: flex;
+  align-items: center;
+}
+
+.sqlResultToggle:hover {
+  color: var(--text-secondary);
+}
+
+.sqlResultBody {
+  max-height: 300px;
+  overflow: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+
+.sqlResultBody pre {
+  padding: var(--space-md);
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin: 0;
+}
+
+.sqlResultBody.collapsed {
+  display: none;
+}
+
+.sqlCode {
+  margin-top: var(--space-sm);
+  background: var(--surface-muted);
+  border-radius: var(--radius-sm);
+  padding: var(--space-sm) var(--space-md);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  overflow-x: auto;
+}
+
+/* === Loading Indicator === */
+.loading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-md) var(--space-lg);
+  background: var(--surface-elevated);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.loadingDots {
+  display: flex;
+  gap: var(--space-xs);
+}
+
+.loadingDot {
+  width: 6px;
+  height: 6px;
+  background: var(--accent-primary);
+  border-radius: 50%;
+  animation: loadingPulse 1.2s ease-in-out infinite;
+}
+
+.loadingDot:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.loadingDot:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes loadingPulse {
+  0%, 100% {
+    opacity: 0.3;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* === Empty State === */
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.emptyIcon {
+  margin-bottom: var(--space-md);
+  opacity: 0.5;
+}
+
+.emptyText {
+  font-size: var(--text-lg);
+  color: var(--text-secondary);
+  margin-bottom: var(--space-sm);
+}
+
+.emptyHint {
+  font-size: var(--text-sm);
+}
+
+/* === Input Area === */
+.inputArea {
+  padding: var(--space-md) var(--space-xl) var(--space-lg);
+  background: var(--surface-base);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.inputWrapper {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-sm);
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-sm) var(--space-md);
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+.inputWrapper:focus-within {
+  border-color: var(--accent-primary);
+}
+
+.inputWrapper textarea {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-family: var(--font-system);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  color: var(--text-primary);
+  resize: none;
+  min-height: 24px;
+  max-height: 120px;
+  outline: none;
+}
+
+.inputWrapper textarea::placeholder {
+  color: var(--text-muted);
+}
+
+.sendBtn {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-primary);
+  border: none;
+  border-radius: var(--radius-md);
+  color: var(--surface-elevated);
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-out);
+}
+
+.sendBtn:hover {
+  background: var(--accent-hover);
+}
+
+.sendBtn:disabled {
+  background: var(--surface-muted);
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+.inputHint {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  text-align: right;
+  margin-top: var(--space-xs);
+  margin-right: var(--space-sm);
+}
+
+/* === Error Message === */
+.errorMessage {
+  background: oklch(95% 0.05 25);
+  color: var(--status-error);
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+}
+
+/* === Responsive === */
+@media (max-width: 768px) {
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    z-index: 50;
+    width: 260px !important;   /* 移动端固定宽度，不走 collapsed 逻辑 */
+    transform: translateX(-100%);
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+  }
+
+  .sidebar.collapsed {
+    transform: translateX(-100%);   /* 移动端收起 = 滑出，不是变窄 */
+  }
+
+  .sidebarToggle {
+    display: flex;
+  }
+
+  .chatHeader {
+    padding-left: calc(var(--space-xl) + 40px);
+  }
+
+  .chatMessages {
+    padding: var(--space-md);
+  }
+
+  .inputArea {
+    padding: var(--space-sm) var(--space-md) var(--space-md);
+  }
+
+  .message {
+    max-width: 90%;
+  }
+
+  .sessionActions {
+    opacity: 1;
+  }
+}
+
+/* === Status Indicator === */
+.statusIndicator {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  background: var(--surface-muted);
+}
+
+.statusIndicator.checking {
+  color: var(--text-muted);
+}
+
+.statusIndicator.online {
+  background: oklch(92% 0.08 145);
+  color: var(--status-success);
+}
+
+.statusIndicator.offline {
+  background: oklch(92% 0.08 25);
+  color: var(--status-error);
+}
+
+.statusDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.statusIndicator.online .statusDot {
+  animation: statusPulse 2s ease-in-out infinite;
+}
+
+@keyframes statusPulse {
+  0%, 100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.statusText {
+  font-weight: 500;
+}
+
+/* === Offline Banner === */
+.offlineBanner {
+  padding: var(--space-sm) var(--space-xl);
+  background: oklch(92% 0.08 25);
+  color: var(--status-error);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+/* === Spinning Animation === */
+.iconBtn.spinning svg {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
